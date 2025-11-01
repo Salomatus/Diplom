@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ task.title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        {% if task.created_by == user or user.is_superuser %}
+        <a href="{% url 'task_update' task.id %}" class="btn btn-secondary me-2">Редактировать</a>
+        <a href="{% url 'task_delete' task.id %}" class="btn btn-outline-danger">Удалить</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Описание задачи</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ task.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Информация о задаче</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Статус:</th>
+                        <td><span class="badge bg-{{ task.get_status_class }}">{{ task.get_status_display }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>Приоритет:</th>
+                        <td><span class="badge bg-{{ task.get_priority_class }}">{{ task.get_priority_display }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>Проект:</th>
+                        <td><a href="{% url 'project_detail' task.project.id %}">{{ task.project.name }}</a></td>
+                    </tr>
+                    <tr>
+                        <th>Исполнитель:</th>
+                        <td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Создатель:</th>
+                        <td>{{ task.created_by.get_full_name|default:task.created_by.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Срок выполнения:</th>
+                        <td>{% if task.due_date %}{{ task.due_date }}{% else %}Не указан{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th>Создана:</th>
+                        <td>{{ task.created_at|date:"d.m.Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Обновлена:</th>
+                        <td>{{ task.updated_at|date:"d.m.Y H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

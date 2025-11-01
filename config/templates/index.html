@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Трекер задач{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Главная панель</h1>
+</div>
+
+{% if user.is_authenticated %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Мои задачи</h5>
+                <h2 class="card-text">{{ user_tasks.count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Мои проекты</h5>
+                <h2 class="card-text">{{ user_projects.count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Последние задачи</h5>
+            </div>
+            <div class="card-body">
+                {% if user_tasks %}
+                <div class="list-group">
+                    {% for task in user_tasks %}
+                    <a href="{% url 'task_detail' task.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ task.title }}</h6>
+                            <small class="text-{{ task.get_status_class }}">{{ task.get_status_display }}</small>
+                        </div>
+                        <p class="mb-1">{{ task.description|truncatewords:10 }}</p>
+                        <small>Проект: {{ task.project.name }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Нет назначенных задач</p>
+                {% endif %}
+                <a href="{% url 'task_list' %}" class="btn btn-outline-primary btn-sm mt-3">Все задачи</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Мои проекты</h5>
+            </div>
+            <div class="card-body">
+                {% if user_projects %}
+                <div class="list-group">
+                    {% for project in user_projects %}
+                    <a href="{% url 'project_detail' project.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ project.name }}</h6>
+                            <small class="text-{{ project.get_status_class }}">{{ project.get_status_display }}</small>
+                        </div>
+                        <p class="mb-1">{{ project.description|truncatewords:10 }}</p>
+                        <small>Задач: {{ project.tasks.count }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Нет проектов</p>
+                {% endif %}
+                <a href="{% url 'project_list' %}" class="btn btn-outline-primary btn-sm mt-3">Все проекты</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="jumbotron">
+    <h1 class="display-4">Добро пожаловать в Трекер задач!</h1>
+    <p class="lead">Система управления задачами и проектами для сотрудников.</p>
+    <hr class="my-4">
+    <p>Войдите в систему или зарегистрируйтесь для начала работы.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'login' %}" role="button">Войти</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'register' %}" role="button">Регистрация</a>
+</div>
+{% endif %}
+{% endblock %}
