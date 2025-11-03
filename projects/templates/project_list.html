@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Проекты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Проекты</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'project_create' %}" class="btn btn-primary">Создать проект</a>
+    </div>
+</div>
+
+<div class="row">
+    {% for project in projects %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ project.name }}</h5>
+                <span class="badge bg-{{ project.get_status_class }}">{{ project.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ project.description|truncatewords:20 }}</p>
+
+                <div class="mb-2">
+                    <small class="text-muted">Менеджер: {{ project.manager.get_full_name|default:project.manager.username }}</small>
+                </div>
+
+                <div class="mb-2">
+                    <small class="text-muted">Участников: {{ project.members.count }}</small>
+                </div>
+
+                <div class="mb-2">
+                    <small class="text-muted">Задач: {{ project.tasks.count }}</small>
+                </div>
+
+                <div class="mb-2">
+                    <small class="text-muted">
+                        Срок: {{ project.start_date }}
+                        {% if project.end_date %} - {{ project.end_date }}{% endif %}
+                    </small>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'project_detail' project.id %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                {% if project.manager == user or user.is_superuser %}
+                <a href="{% url 'project_update' project.id %}" class="btn btn-outline-secondary btn-sm">Редактировать</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            Проектов пока нет. <a href="{% url 'project_create' %}">Создайте первый проект</a>.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
